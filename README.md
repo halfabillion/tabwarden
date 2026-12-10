@@ -4,7 +4,7 @@
 
 Tabwarden is a delegated-spending vault on Gno.land. An owner funds a vault and gives each delegate (a person, an app or a bot) a *tab*: a spend cap per period, an expiry and an allow-list of payees. The realm enforces those limits on-chain, logs every spend attempt, **including every denial and its reason**, and lets the owner freeze the vault in one call. Everything is readable in gnoweb.
 
-> Status (10 Dec 2026, 17:40 UK): **live on the Onyx testnet (`onyx-1`)**, with the demo scenario run on-chain. Core realm and policy package built and tested.
+> Status (10 Dec 2026, 17:35 UK): **live on the Onyx testnet (`onyx-1`)**, with the demo scenario run on-chain. Core realm and policy package built and tested.
 
 ## Live on Onyx (`onyx-1`)
 
