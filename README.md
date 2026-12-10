@@ -4,7 +4,33 @@
 
 Tabwarden is a delegated-spending vault on Gno.land. An owner funds a vault and gives each delegate (a person, an app or a bot) a *tab*: a spend cap per period, an expiry and an allow-list of payees. The realm enforces those limits on-chain, logs every spend attempt, **including every denial and its reason**, and lets the owner freeze the vault in one call. Everything is readable in gnoweb.
 
-> Status (10 Dec 2026): core realm and policy package built and tested; rehearsed end to end on a local gnodev chain. Testnet (Onyx, `onyx-1`) deployment pending.
+> Status (10 Dec 2026, 17:40 UK): **live on the Onyx testnet (`onyx-1`)**, with the demo scenario run on-chain. Core realm and policy package built and tested.
+
+## Live on Onyx (`onyx-1`)
+
+| What | Link |
+|---|---|
+| Realm (gnoweb) | https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden |
+| Vault #1, the demo | https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden:vault/1 |
+| Vault #1 log | https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden:vault/1/log |
+
+Transactions (all `success=true`, checked against the Onyx RPC):
+
+| Step | Tx hash | Block |
+|---|---|---|
+| Deploy `tabpolicy` | `CZKwWwhmHpzOHZHB1Z3LlKC1piENdg96dKgezxurxfw=` | 1762531 |
+| Deploy `tabwarden` | `Yvjcdu1zCWmdPmS4dx9C5n2kw+sR/bzHtdbMrpaCEIE=` | 1762535 |
+| Fund delegate (2 GNOT) | `zPGqdoJv0d7YIY/JEyDoJvp9L8mR/48mgWh1VBwLkjc=` | 1762538 |
+| `OpenVault("Demo household")` | `ljWSvfZc9592EZOneAcNLAq5atsMl2XoSgw5G8cf65Q=` | 1762552 |
+| `Deposit` 5 GNOT | `c5pMsRwp0U2m/c4n/vbdYtPWFD+KRMLwf8JN6NceRvA=` | 1762555 |
+| `SetTab` 2 GNOT per day | `LGs/x4rrtjDyMGeDifOueEbT81IfK0QXFGPsEQfWXUM=` | 1762558 |
+| `AllowPayee` grocer | `9p4g4sKh/AzQ8grq8C3TNyqdCgPA7uA7VJtadLOVypA=` | 1762561 |
+| Delegate `Spend` 1.5 GNOT → **ok** | `nkRcwebXA/pAjiybdnvxWwgeqF5xijRLpCrLO2ARJ28=` | 1762564 |
+| Top up delegate (3 GNOT) | `gzkz0j9HmhKB7HHSZ/hrfz2abwND4W8gE809g4kSPb8=` | 1762572 |
+| Delegate `Spend` 4 GNOT → **over_period_cap** | `0cS4WDMvq5wyA9dzFxA8ipK3TbCJBWpT++XQXfpNRok=` | 1762575 |
+| Delegate `Spend` 0.1 GNOT to self → **payee_not_allowed** | `Qd2s5IAdVqI6Cpt+efLrFftMP4+2Y1dQ6Q4uC6p2GxE=` | 1762578 |
+
+On-chain result: the allowed payee received exactly 1.5 GNOT; vault #1 kept 3.5 of the 5 GNOT deposited; the vault page lists 1 allowed and 2 denied attempts, each denial with its reason, and the cap meter reads 75% used (1.5 of 2 GNOT).
 
 ## Layout
 
@@ -81,7 +107,7 @@ cd r/tabwarden && gno test -v .   # 19 unit tests + 3 filetests
 
 Covered: owner-only access on every admin call; input validation; allowed, capped, off-list, frozen, expired and underfunded spends; period rollover; cap edits; revoke; vault isolation; storage limits; log roll-off; phantom-deposit rejection from a code realm; render output; and the accounting invariant.
 
-Local rehearsal (gnodev, v1.8.1): both packages deployed with `scripts/deploy.sh` (realm addpkg ≈ 63M gas, 34 KB storage), then `scripts/scenario.sh` produced one `ok`, one `over_period_cap` and one `payee_not_allowed`; the payee received exactly 1.5 GNOT and the vault kept 3.5 GNOT.
+Earlier local rehearsal (gnodev, v1.8.1): both packages deployed with `scripts/deploy.sh` (realm addpkg ≈ 63M gas, 34 KB storage), then `scripts/scenario.sh` produced one `ok`, one `over_period_cap` and one `payee_not_allowed`; the payee received exactly 1.5 GNOT and the vault kept 3.5 GNOT.
 
 ## Not in this version
 
