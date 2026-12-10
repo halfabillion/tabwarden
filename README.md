@@ -1,0 +1,96 @@
+# Tabwarden
+
+**Money you can hand over without handing over the keys.**
+
+Tabwarden is a delegated-spending vault on Gno.land. An owner funds a vault and gives each delegate (a person, an app or a bot) a *tab*: a spend cap per period, an expiry and an allow-list of payees. The realm enforces those limits on-chain, logs every spend attempt, **including every denial and its reason**, and lets the owner freeze the vault in one call. Everything is readable in gnoweb.
+
+> Status (10 Dec 2026): core realm and policy package built and tested; rehearsed end to end on a local gnodev chain. Testnet (Onyx, `onyx-1`) deployment pending.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `p/tabpolicy` | Pure decision engine: `Policy`, fixed `Window`, `Check` (ordered reasons), `Apply`, `Roll`. No state, no coins. |
+| `r/tabwarden` | The realm: vaults, tabs, allow-lists, freeze, spend log, `Render`. |
+| `r/tabwarden/filetests` | End-to-end stories (demo scenario, owner-only, drain attempt) with golden output. |
+| `scripts/deploy.sh` | `addpkg` both packages under the deploy key's namespace. |
+| `scripts/scenario.sh` | Live demo: open, fund, grant, one allowed and two denied spends, render. |
+
+Deployed paths (namespace = deploy address):
+
+- `gno.land/p/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabpolicy`
+- `gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden`
+
+## How it works
+
+```
+owner ──OpenVault──▶ vault #N ◀──Deposit (-send ugnot)── anyone
+  │                    │
+  ├─SetTab(delegate, capPerPeriod, periodSeconds, expiresAt)
+  ├─AllowPayee / RemovePayee / RevokeTab
+  ├─Freeze / Unfreeze
+  └─Withdraw (also while frozen)
+
+delegate ──Spend(vault, to, amount)──▶ tabpolicy.Check ──▶ "ok"  → coins sent, logged
+                                                      └─▶ reason → nothing sent, logged
+```
+
+`Spend` checks, in this order, and the first failing rule is the recorded reason:
+
+1. `frozen`: the owner froze the vault
+2. `expired`: the tab's expiry has passed (inclusive)
+3. `payee_not_allowed`: `to` is not on this delegate's allow-list (an empty list pays no one)
+4. `over_period_cap`: the spend would exceed what is left of this period's cap
+5. `insufficient_vault_funds`: the vault cannot cover it
+
+### Design decisions
+
+- **Denials are data, not panics.** A panic reverts the whole transaction, which would also erase the log entry. So `Spend` *returns* `"ok"` or the reason, and the attempt is stored and emitted as a `Spend` event either way. Only malformed calls (unknown vault, caller without a tab, amount ≤ 0, paying the realm itself) panic.
+- **Fixed windows.** A period starts when the tab is granted and repeats every `periodSeconds`. State is two integers per tab. The known trade-off: a delegate can spend a full cap at the end of one window and another at the start of the next.
+- **Editing a cap does not reset usage.** Lowering the cap keeps what was spent this period; only changing the period length starts a fresh window.
+- **Per-vault accounting.** All vaults share the realm's bank balance, so each vault keeps its own `balance`. Tests check that accounted balances always move exactly with the realm's bank balance.
+- **Deposits only from direct user calls** (`IsUserCall`), because only then does `OriginSend` describe coins that really arrived (the same guard the Gno team uses in `r/demo/defi/atomicswap`).
+- **Bounded storage and render cost:** at most 20 tabs per vault, 20 payees per tab, the last 50 attempts kept per vault (counters keep the full totals); names are restricted to letters, digits, spaces, `-` and `_`, so nothing user-supplied can inject Markdown.
+
+## Use it
+
+From gnoweb, open the realm page and use the forms (with a wallet such as Adena), or from the CLI:
+
+```bash
+RP=gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden
+# owner
+gnokey maketx call -pkgpath $RP -func OpenVault -args "Household" ... OWNER
+gnokey maketx call -pkgpath $RP -func Deposit -args 1 -send 5000000ugnot ... OWNER
+gnokey maketx call -pkgpath $RP -func SetTab -args 1 -args <delegate> -args 2000000 -args 86400 -args 0 ... OWNER
+gnokey maketx call -pkgpath $RP -func AllowPayee -args 1 -args <delegate> -args <payee> ... OWNER
+# delegate
+gnokey maketx call -pkgpath $RP -func Spend -args 1 -args <payee> -args 1500000 ... DELEGATE
+# read
+gnokey query vm/qrender -data "$RP:vault/1"
+```
+
+Pages: `:` (home), `:vault/<id>` (status, cap meter per tab, recent attempts, spend form), `:vault/<id>/log` (last 50 attempts).
+
+## Tests
+
+```bash
+export GNOROOT=<gno v1.8.1 checkout>
+cd p/tabpolicy && gno test -v .   # 7 tests, incl. a 2,000-step seeded invariant run
+cd r/tabwarden && gno test -v .   # 19 unit tests + 3 filetests
+```
+
+Covered: owner-only access on every admin call; input validation; allowed, capped, off-list, frozen, expired and underfunded spends; period rollover; cap edits; revoke; vault isolation; storage limits; log roll-off; phantom-deposit rejection from a code realm; render output; and the accounting invariant.
+
+Local rehearsal (gnodev, v1.8.1): both packages deployed with `scripts/deploy.sh` (realm addpkg ≈ 63M gas, 34 KB storage), then `scripts/scenario.sh` produced one `ok`, one `over_period_cap` and one `payee_not_allowed`; the payee received exactly 1.5 GNOT and the vault kept 3.5 GNOT.
+
+## Not in this version
+
+Guardian M-of-N approvals, escalation of over-limit requests, per-payee caps, cooldowns, session-key awareness and a richer form UI are planned but not built. Tabwarden today is the core: caps, allow-lists, expiry, freeze and an honest log.
+
+## Credits
+
+Uses the Gno standard examples `p/nt/avl`, `p/nt/ufmt`, `p/nt/svg`, `p/nt/uassert`, `p/nt/urequire` and `p/nt/testutils`.
+
+## Licence
+
+MIT. See `LICENSE`.

@@ -1,0 +1,5 @@
+secrets/
+*.mnemonic
+*.key
+.env
+.cache/
