@@ -15,10 +15,10 @@ import (
 )
 
 var (
-	owner = testutils.TestAddress("patron")
-	agent = testutils.TestAddress("shopping-bot")
+	owner  = testutils.TestAddress("patron")
+	agent  = testutils.TestAddress("shopping-bot")
 	grocer = testutils.TestAddress("grocer")
-	thief = testutils.TestAddress("thief")
+	thief  = testutils.TestAddress("thief")
 )
 
 func main(cur realm) {

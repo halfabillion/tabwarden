@@ -4,7 +4,7 @@
 
 Tabwarden is a delegated-spending vault on Gno.land. An owner funds a vault and gives each delegate (a person, an app or a bot) a *tab*: a spend cap per period, an expiry and an allow-list of payees. The realm enforces those limits on-chain, logs every spend attempt, **including every denial and its reason**, and lets the owner freeze the vault in one call. Everything is readable in gnoweb.
 
-> Status (10 Dec 2026, 17:35 UK): **live on the Onyx testnet (`onyx-1`)**, with the demo scenario run on-chain. Core realm and policy package built and tested.
+> Status (11 Dec 2026, UK): **live on the Onyx testnet (`onyx-1`)**, with the demo scenario run on-chain. Core realm and policy package built and tested.
 
 ## Live on Onyx (`onyx-1`)
 
@@ -99,8 +99,16 @@ Pages: `:` (home), `:vault/<id>` (status, cap meter per tab, recent attempts, sp
 
 ## Tests
 
+One command runs the format check, lint and all tests (gno v1.8.1):
+
 ```bash
-export GNOROOT=<gno v1.8.1 checkout>
+export GNOROOT=<gno v1.8.1 checkout>   # and put the v1.8.1 gno binary on PATH
+./scripts/check.sh                     # gno fmt -diff, gno lint, gno test for both packages
+```
+
+Or per package:
+
+```bash
 cd p/tabpolicy && gno test -v .   # 7 tests, incl. a 2,000-step seeded invariant run
 cd r/tabwarden && gno test -v .   # 19 unit tests + 3 filetests
 ```
@@ -108,6 +116,22 @@ cd r/tabwarden && gno test -v .   # 19 unit tests + 3 filetests
 Covered: owner-only access on every admin call; input validation; allowed, capped, off-list, frozen, expired and underfunded spends; period rollover; cap edits; revoke; vault isolation; storage limits; log roll-off; phantom-deposit rejection from a code realm; render output; and the accounting invariant.
 
 Earlier local rehearsal (gnodev, v1.8.1): both packages deployed with `scripts/deploy.sh` (realm addpkg ≈ 63M gas, 34 KB storage), then `scripts/scenario.sh` produced one `ok`, one `over_period_cap` and one `payee_not_allowed`; the payee received exactly 1.5 GNOT and the vault kept 3.5 GNOT.
+
+## Costs and limitations (measured on Onyx)
+
+- **The delegate pays for every attempt, including denied ones.** A denied spend is recorded (that is the point of the audit log), and on Onyx the caller pays the storage deposit for the new log entry. Measured per `Spend` tx on 10 Dec 2026:
+
+  | Spend | Storage delta | Storage fee | Total tx cost (with 1 GNOT gas fee) |
+  |---|---|---|---|
+  | 1.5 GNOT → ok | 1,197 bytes | 119,700 ugnot (0.1197 GNOT) | 1,119,700 ugnot |
+  | 4 GNOT → over_period_cap | 901 bytes | 90,100 ugnot (0.0901 GNOT) | 1,090,100 ugnot |
+  | 0.1 GNOT → payee_not_allowed | 903 bytes | 90,300 ugnot (0.0903 GNOT) | 1,090,300 ugnot |
+
+  So a delegate should hold about **1.1–1.2 GNOT per spend attempt** with our scripts' flat `-gas-fee 1000000ugnot`; the storage part alone is about 0.09–0.12 GNOT. The gas fee is set generously in the scripts and could be lowered (a spend uses about 7–8M gas). Our first live scenario run ran out of delegate funds before the denied spends for exactly this reason and was topped up (tx `gzkz0j9HmhKB7HHSZ/hrfz2abwND4W8gE809g4kSPb8=`).
+- **Log growth is capped** (last 50 attempts per vault), but each new entry still costs a deposit until roll-off; a spammy delegate burns its own GNOT, not the vault's.
+- **Testnet only.** Deployed on Onyx (`onyx-1`); nothing on mainnet. Native GNOT (`ugnot`) only; no GRC20 tabs yet.
+- **No session-key awareness yet:** v1.8.1 has first-party session keys with their own spend limits; Tabwarden adds per-payee allow-lists, rolling caps, freeze and a public log on top, but does not read `GetSessionInfo()` yet.
+- Not audited. Unit, filetest and invariant tests only.
 
 ## Not in this version
 
