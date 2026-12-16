@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-PKGS=(p/tabpolicy r/tabwarden)
+PKGS=(p/tabpolicy r/tabwarden r/tabwarden_v2)
 
 command -v gno >/dev/null || { echo "gno not found on PATH (need v1.8.1)"; exit 1; }
 : "${GNOROOT:?set GNOROOT to a gno v1.8.1 source checkout}"

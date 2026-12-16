@@ -2,9 +2,43 @@
 
 **Money you can hand over without handing over the keys.**
 
-Tabwarden is a delegated-spending vault on Gno.land. An owner funds a vault and gives each delegate (a person, an app or a bot) a *tab*: a spend cap per period, an expiry and an allow-list of payees. The realm enforces those limits on-chain, logs every spend attempt, **including every denial and its reason**, and lets the owner freeze the vault in one call. Everything is readable in gnoweb.
+A delegated-spending vault for Gno.land: give a person, an app or a bot a spending *tab* with a cap per period, an expiry and a payee allow-list, and get a public on-chain log of every attempt, **including every denial with its reason code**.
 
-> Status (11 Dec 2026, UK): **live on the Onyx testnet (`onyx-1`)**, with the demo scenario run on-chain. Core realm and policy package built and tested.
+**Why Tabwarden**
+
+- **Caps enforced on-chain.** Each delegate gets a spend cap per fixed period, an optional expiry and an allow-list of payees; an empty allow-list pays no one.
+- **Denials are recorded, not reverted.** `Spend` returns `ok` or a reason code (`over_period_cap`, `payee_not_allowed`, `frozen`, `expired`, `insufficient_vault_funds`) and logs the attempt either way.
+- **Owner stays in control.** Only the owner withdraws; one `Freeze` call stops every delegate.
+- **Readable in gnoweb.** Vault directory, status tables, per-delegate SVG cap meters and spend-log tables.
+- **Tested.** `scripts/check.sh` runs fmt, lint and tests for the policy package, the realm and the polished-UI realm.
+
+| | |
+|---|---|
+| Live Onyx demo | https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden (demo vault #1 with `ok`, `over_period_cap` and `payee_not_allowed` in the log) |
+| Polished UI realm (Onyx) | `gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v2`: deployed 16 Dec 2026, awaiting package-approver enablement (Onyx now uses `code_submission_policy = inert`) |
+| Mainnet (`gnoland-1`) | `gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden`: deployed 16 Dec, awaiting package-approver enablement |
+| Demo video | https://youtu.be/ehES-KXtiP0 |
+| DoraHacks BUIDL | https://dorahacks.io/build/54221 |
+
+> Status (16 Dec 2026, UK): the original realm is **live on the Onyx testnet (`onyx-1`)** with the demo scenario run on-chain. The mainnet deployment and the polished-UI `tabwarden_v2` realm are submitted on-chain but **inert until a package approver enables them**.
+
+## Gno.land mainnet (`gnoland-1`)
+
+| What | Value |
+|---|---|
+| Realm path | `gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden` |
+| Package path | `gno.land/p/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabpolicy` |
+| Realm page | https://gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden (returns 404 until the realm is enabled) |
+| Deploy `tabpolicy` | [`DHtW40vRBJFe2phMeND1Z+GxueG7BRp8OAhyfbfP7/o=`](https://gnoscan.io/transactions/details?chainId=gnoland-1&txhash=DHtW40vRBJFe2phMeND1Z%2BGxueG7BRp8OAhyfbfP7%2Fo%3D), block 2324278 |
+| Deploy `tabwarden` | [`sJrn2Oc35EM/d+h+lo7jKgTiwWc3LIrWFvb3ZtuVfl4=`](https://gnoscan.io/transactions/details?chainId=gnoland-1&txhash=sJrn2Oc35EM%2Fd%2Bh%2Blo7jKgTiwWc3LIrWFvb3ZtuVfl4%3D), block 2324281 |
+
+Both `addpkg` transactions succeeded on `gnoland-1` on 16 Dec 2026 (checked against the mainnet RPC and the GnoScan indexer). Mainnet runs `code_submission_policy = inert`: a newly submitted package is stored but not executed until an address in `pkg_approvers` enables it. As of 16 Dec 2026 both packages report `status: inert`, `reason: waiting for a package approver to enable it`, so the realm is **not callable or viewable yet**. Mainnet runs this 16 Dec version of the realm (`r/tabwarden`).
+
+## Polished UI realm `tabwarden_v2` (source: `r/tabwarden_v2`)
+
+`r/tabwarden_v2` is the same vault logic as `r/tabwarden` with a redesigned `Render()`: a title and tagline, a "How it works" section, a status table on the home page (vault, owner, balance, delegates, period cap, spent this period, status), per-vault status and allowance tables, cap meters, and a spend log table with allowed/denied results and reason codes, plus breadcrumb links between pages. Its render output is covered by updated tests and the golden filetest.
+
+It was deployed to Onyx on 16 Dec 2026 as a new realm, `gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v2` (addpkg [`rTEbCFs5+TY6pcHh2Q2gWn2IXzYGpKecN3An6XIRnug=`](https://gnoscan.io/transactions/details?chainId=onyx-1&txhash=rTEbCFs5%2BTY6pcHh2Q2gWn2IXzYGpKecN3An6XIRnug%3D), block 1899504), reusing the `tabpolicy` already live on Onyx. Onyx has since switched to the same `inert` submission policy, so `tabwarden_v2` is also **waiting for a package approver**; its page returns 404 until then, and the demo scenario has not been run on it yet. The original Onyx realm above is unchanged and remains the live demo.
 
 ## Live on Onyx (`onyx-1`)
 
@@ -38,8 +72,10 @@ On-chain result: the allowed payee received exactly 1.5 GNOT; vault #1 kept 3.5 
 |---|---|
 | `p/tabpolicy` | Pure decision engine: `Policy`, fixed `Window`, `Check` (ordered reasons), `Apply`, `Roll`. No state, no coins. |
 | `r/tabwarden` | The realm: vaults, tabs, allow-lists, freeze, spend log, `Render`. |
+| `r/tabwarden_v2` | Same logic with the polished `Render()` (deployed to Onyx as `tabwarden_v2`). Mainnet runs the 16 Dec version, `r/tabwarden`. |
 | `r/tabwarden/filetests` | End-to-end stories (demo scenario, owner-only, drain attempt) with golden output. |
 | `scripts/deploy.sh` | `addpkg` both packages under the deploy key's namespace. |
+| `scripts/deploy_v2_onyx.sh`, `scripts/scenario_v2_onyx.sh` | Deploy `tabwarden_v2` to Onyx and run the demo scenario on it. |
 | `scripts/scenario.sh` | Live demo: open, fund, grant, one allowed and two denied spends, render. |
 
 Deployed paths (namespace = deploy address):
@@ -103,7 +139,7 @@ One command runs the format check, lint and all tests (gno v1.8.1):
 
 ```bash
 export GNOROOT=<gno v1.8.1 checkout>   # and put the v1.8.1 gno binary on PATH
-./scripts/check.sh                     # gno fmt -diff, gno lint, gno test for both packages
+./scripts/check.sh                     # gno fmt -diff, gno lint, gno test for all three packages
 ```
 
 Or per package:
@@ -129,7 +165,7 @@ Earlier local rehearsal (gnodev, v1.8.1): both packages deployed with `scripts/d
 
   So a delegate should hold about **1.1–1.2 GNOT per spend attempt** with our scripts' flat `-gas-fee 1000000ugnot`; the storage part alone is about 0.09–0.12 GNOT. The gas fee is set generously in the scripts and could be lowered (a spend uses about 7–8M gas). Our first live scenario run ran out of delegate funds before the denied spends for exactly this reason and was topped up (tx `gzkz0j9HmhKB7HHSZ/hrfz2abwND4W8gE809g4kSPb8=`).
 - **Log growth is capped** (last 50 attempts per vault), but each new entry still costs a deposit until roll-off; a spammy delegate burns its own GNOT, not the vault's.
-- **Testnet only.** Deployed on Onyx (`onyx-1`); nothing on mainnet. Native GNOT (`ugnot`) only; no GRC20 tabs yet.
+- **Mainnet pending enablement.** Submitted to Gno.land mainnet (`gnoland-1`) on 16 Dec 2026, awaiting package-approver enablement (see above). Native GNOT (`ugnot`) only; no GRC20 tabs yet.
 - **No session-key awareness yet:** v1.8.1 has first-party session keys with their own spend limits; Tabwarden adds per-payee allow-lists, rolling caps, freeze and a public log on top, but does not read `GetSessionInfo()` yet.
 - Not audited. Unit, filetest and invariant tests only.
 
