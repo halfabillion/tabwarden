@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1000" viewBox="0 0 1800 1000" font-family="Inter, 'Inter Tight', 'Segoe UI', sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#080c12"/><stop offset="1" stop-color="#0e141c"/></linearGradient>
+    <marker id="amb" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#f7b948"/></marker>
+    <marker id="teal" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#30d6c0"/></marker>
+  </defs>
+  <rect width="1800" height="1000" fill="url(#bg)"/>
+  <text x="80" y="100" font-size="56" font-weight="700" fill="#f4f6f9">Tabwarden architecture</text>
+  <text x="82" y="150" font-size="28" fill="#8c9bac">Delegated spending with limits enforced on-chain, and every attempt logged.</text>
+  <g fill="#101720" stroke-width="2">
+    <rect x="80" y="230" width="380" height="300" rx="22" stroke="#f7b948" stroke-opacity=".6"/>
+    <rect x="80" y="600" width="380" height="200" rx="22" stroke="#30d6c0" stroke-opacity=".6"/>
+    <rect x="660" y="230" width="520" height="570" rx="22" stroke="#f7b948" stroke-opacity=".6"/>
+    <rect x="1340" y="230" width="380" height="250" rx="22" stroke="#30d6c0" stroke-opacity=".6"/>
+    <rect x="1340" y="560" width="380" height="240" rx="22" stroke="#f7b948" stroke-opacity=".6"/>
+  </g>
+  <g font-size="32" font-weight="700">
+    <text x="108" y="282" fill="#f7b948">Owner</text>
+    <text x="108" y="652" fill="#30d6c0">Delegate</text>
+    <text x="688" y="282" fill="#f7b948">r/…/tabwarden (realm)</text>
+    <text x="1368" y="282" fill="#30d6c0">p/…/tabpolicy</text>
+    <text x="1368" y="612" fill="#f7b948">gnoweb</text>
+  </g>
+  <g font-size="24" fill="#f4f6f9">
+    <text x="108" y="330">OpenVault</text><text x="108" y="370">Deposit / Withdraw</text><text x="108" y="410">SetTab · RevokeTab</text><text x="108" y="450">AllowPayee / RemovePayee</text><text x="108" y="490">Freeze / Unfreeze</text>
+    <text x="108" y="700">Spend(vault, to, amount)</text><text x="108" y="740" fill="#8c9bac">a person, an app or a bot</text>
+    <text x="688" y="330">vaults + per-vault balances</text><text x="688" y="370">tabs: cap, period, expiry</text><text x="688" y="410">payee allow-lists</text><text x="688" y="450">freeze flag</text><text x="688" y="490">log: last 50 attempts</text><text x="688" y="530">counters: allowed / denied</text><text x="688" y="570">Render(): home, vault, log</text>
+    <text x="1368" y="330">pure Check()</text><text x="1368" y="370">fixed order:</text><text x="1368" y="410">frozen → expired →</text><text x="1368" y="450">payee → period cap → funds</text>
+    <text x="1368" y="660">home: vault table</text><text x="1368" y="700">vault: SVG cap meter,</text><text x="1390" y="740">tabs, recent attempts</text><text x="1368" y="780">log: every attempt</text>
+  </g>
+  <g stroke-width="4" fill="none">
+    <line x1="460" y1="380" x2="652" y2="380" stroke="#f7b948" marker-end="url(#amb)"/>
+    <line x1="460" y1="700" x2="652" y2="642" stroke="#30d6c0" marker-end="url(#teal)"/>
+    <line x1="1180" y1="330" x2="1332" y2="330" stroke="#30d6c0" marker-end="url(#teal)"/>
+    <line x1="1340" y1="400" x2="1188" y2="400" stroke="#f7b948" marker-end="url(#amb)"/>
+    <line x1="1180" y1="680" x2="1332" y2="680" stroke="#f7b948" marker-end="url(#amb)"/>
+  </g>
+  <g font-family="'JetBrains Mono', monospace" font-size="22">
+    <text x="490" y="365" fill="#f7b948">owner calls</text><text x="505" y="700" fill="#30d6c0">Spend</text>
+    <text x="1205" y="318" fill="#30d6c0">Check()</text><text x="1198" y="432" fill="#f7b948">ok / reason</text><text x="1208" y="668" fill="#f7b948">Render()</text>
+  </g>
+  <text x="80" y="925" font-size="26" font-weight="500" fill="#f4f6f9">Denied spend: no coins move, the reason is written to the vault log and emitted as a Spend event.</text>
+</svg>

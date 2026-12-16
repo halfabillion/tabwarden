@@ -1,3 +1,5 @@
+![Tabwarden: money you can hand over without handing over the keys.](docs/tabwarden-readme-hero-1600x800.png)
+
 # Tabwarden
 
 **Money you can hand over without handing over the keys.**
@@ -10,17 +12,17 @@ A delegated-spending vault for Gno.land: give a person, an app or a bot a spendi
 - **Denials are recorded, not reverted.** `Spend` returns `ok` or a reason code (`over_period_cap`, `payee_not_allowed`, `frozen`, `expired`, `insufficient_vault_funds`) and logs the attempt either way.
 - **Owner stays in control.** Only the owner withdraws; one `Freeze` call stops every delegate.
 - **Readable in gnoweb.** Vault directory, status tables, per-delegate SVG cap meters and spend-log tables.
-- **Tested.** `scripts/check.sh` runs fmt, lint and tests for the policy package, the realm and the polished-UI realm.
+- **Tested.** `scripts/check.sh` runs fmt, lint and tests for the policy package, the realm and the polished-UI realms.
 
 | | |
 |---|---|
-| Live Onyx demo | https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden (demo vault #1 with `ok`, `over_period_cap` and `payee_not_allowed` in the log) |
-| Polished UI realm (Onyx) | `gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v2`: deployed 16 Dec 2026, awaiting package-approver enablement (Onyx now uses `code_submission_policy = inert`) |
+| Live Onyx demo (polished UI, design notes applied) | https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v3 · [vault #1 "Demo household"](https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v3:vault/1) with `ok`, `over_period_cap` and `payee_not_allowed` in the log |
+| Earlier Onyx realms | polished UI v2: https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v2 · original: https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden (10 Dec 2026, unchanged) |
 | Mainnet (`gnoland-1`) | `gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden`: deployed 16 Dec, awaiting package-approver enablement |
 | Demo video | https://youtu.be/ehES-KXtiP0 |
 | DoraHacks BUIDL | https://dorahacks.io/build/54221 |
 
-> Status (16 Dec 2026, UK): the original realm is **live on the Onyx testnet (`onyx-1`)** with the demo scenario run on-chain. The mainnet deployment and the polished-UI `tabwarden_v2` realm are submitted on-chain but **inert until a package approver enables them**.
+> Status (16 Dec 2026, UK): the original realm and the polished-UI `tabwarden_v2` and `tabwarden_v3` realms are **live on the Onyx testnet (`onyx-1`)**, each with the demo scenario run on-chain. The mainnet deployment is submitted on-chain but **inert until a package approver enables it**.
 
 ## Gno.land mainnet (`gnoland-1`)
 
@@ -38,7 +40,57 @@ Both `addpkg` transactions succeeded on `gnoland-1` on 16 Dec 2026 (checked agai
 
 `r/tabwarden_v2` is the same vault logic as `r/tabwarden` with a redesigned `Render()`: a title and tagline, a "How it works" section, a status table on the home page (vault, owner, balance, delegates, period cap, spent this period, status), per-vault status and allowance tables, cap meters, and a spend log table with allowed/denied results and reason codes, plus breadcrumb links between pages. Its render output is covered by updated tests and the golden filetest.
 
-It was deployed to Onyx on 16 Dec 2026 as a new realm, `gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v2` (addpkg [`rTEbCFs5+TY6pcHh2Q2gWn2IXzYGpKecN3An6XIRnug=`](https://gnoscan.io/transactions/details?chainId=onyx-1&txhash=rTEbCFs5%2BTY6pcHh2Q2gWn2IXzYGpKecN3An6XIRnug%3D), block 1899504), reusing the `tabpolicy` already live on Onyx. Onyx has since switched to the same `inert` submission policy, so `tabwarden_v2` is also **waiting for a package approver**; its page returns 404 until then, and the demo scenario has not been run on it yet. The original Onyx realm above is unchanged and remains the live demo.
+It was deployed to Onyx on 16 Dec 2026 as a new realm, reusing the `tabpolicy` already live on Onyx. Onyx uses the `inert` submission policy, so the realm waited briefly for a package approver and was then enabled. The demo scenario was run on it at about 11:04 UK:
+
+| What | Link |
+|---|---|
+| Realm (gnoweb) | https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v2 |
+| Vault #1 "Demo household" | https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v2:vault/1 |
+| Vault #1 log | https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v2:vault/1/log |
+
+| Step | Tx hash | Block |
+|---|---|---|
+| Deploy `tabwarden_v2` | [`rTEbCFs5+TY6pcHh2Q2gWn2IXzYGpKecN3An6XIRnug=`](https://gnoscan.io/transactions/details?chainId=onyx-1&txhash=rTEbCFs5%2BTY6pcHh2Q2gWn2IXzYGpKecN3An6XIRnug%3D) | 1899504 |
+| Fund delegate (5 GNOT) | `L2d8QywJrkva801+5SwlKtMY8UooqvcTfzHoofDFwww=` | 1899548 |
+| `OpenVault("Demo household")` | `sjwdIQ/XPFsubz7OEynagZMRbhm3E15NUxR+AzGpZoA=` | 1899551 |
+| `Deposit` 5 GNOT | `IkltYtuJjX2PfHZjFHA3vL27PRq3/CqlmsjBtNYgdIM=` | 1899554 |
+| `SetTab` 2 GNOT per day | `mTZJxca5xcB2q3kURDKpCY9vi/7j/fRrvFqOxwcIVUw=` | 1899557 |
+| `AllowPayee` grocer | `Qi7OMg5QFOwVkDwheQ6RxyuvUYuGVOBw4rDXAk0a+xs=` | 1899560 |
+| Delegate `Spend` 1.5 GNOT → **ok** | `bK7Kj5EcRE63vXU2UZJXn4A1UFqki/8yaMO0A29BNxg=` | 1899563 |
+| Delegate `Spend` 4 GNOT → **over_period_cap** | `kZmQvuAPYYj74MLRR/xSi9AJW5S6QhIrjvlYkk8AWHY=` | 1899566 |
+| Delegate `Spend` 0.1 GNOT to self → **payee_not_allowed** | `khtqsxbXyEUdOGJ6LoXRpANLx06qvAzLwGTO60l9IUI=` | 1899569 |
+
+On-chain result: vault #1 holds 3.5 of the 5 GNOT deposited; the spend log shows 1 allowed and 2 denied attempts with their reason codes, and the cap meter reads 75% used (1.5 of 2 GNOT).
+
+![tabwarden_v2 home page on Onyx](docs/onyx-v2-home.png)
+
+![tabwarden_v2 vault #1 on Onyx](docs/onyx-v2-vault1.png)
+
+`r/tabwarden_v3` refines that UI to the design notes: a bold tagline and a small summary table on the home page, a compact status table with the full owner address, one block per delegate with its SVG meter above a compact allowance table, `allowed · ok` / **DENIED · reason** results in the spend log, breadcrumb footers, ugnot hints, and owner action forms (Deposit, SetTab, AllowPayee, Freeze/Unfreeze, Withdraw). It was deployed to Onyx on 16 Dec 2026, enabled by a package approver, and the demo scenario was run on it at about 11:09 UK:
+
+| What | Link |
+|---|---|
+| Realm (gnoweb) | https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v3 |
+| Vault #1 "Demo household" | https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v3:vault/1 |
+| Vault #1 log | https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v3:vault/1/log |
+
+| Step | Tx hash | Block |
+|---|---|---|
+| Deploy `tabwarden_v3` | [`6IX3QzDA9PTfmjd9DXYu36xjE+6eh26yZYBZ00zN1VE=`](https://gnoscan.io/transactions/details?chainId=onyx-1&txhash=6IX3QzDA9PTfmjd9DXYu36xjE%2B6eh26yZYBZ00zN1VE%3D) | 1899611 |
+| Fund delegate (5 GNOT) | `oNsLF/+ktzo0nbrLhcgIALSZldHc3uYaGgdBnJxQMpg=` | 1899631 |
+| `OpenVault("Demo household")` | `TV679JEgJSrp3STajUsTlv+MhOOiMxVeh43Eqs6hW98=` | 1899634 |
+| `Deposit` 5 GNOT | `K61jTm40NOCKQyF81lB1rCbB10th7I8OAmMmk1qLDp4=` | 1899637 |
+| `SetTab` 2 GNOT per day | `1VNfoZhgpByuVCiBvCZ8X19aeRHKDbEKXs8sBY6T+00=` | 1899640 |
+| `AllowPayee` grocer | `fiAZzvdXWcx3yJVWGpJ6ppORoyzE1Yc1w2vLGZc7Pj8=` | 1899643 |
+| Delegate `Spend` 1.5 GNOT → **ok** | `6mF0hvYXp2h9qaIs3PoXlwrmZHNqgXrZdXHOPnv1T5s=` | 1899645 |
+| Delegate `Spend` 4 GNOT → **over_period_cap** | `8E5lYch/TcvVNz4A3sEprFXa5NrBJaMVXB81JFUAWGg=` | 1899648 |
+| Delegate `Spend` 0.1 GNOT to self → **payee_not_allowed** | `F3hjH/wNzymGLRR4103IFOceSmJLJfqax685G2j7Gtk=` | 1899651 |
+
+On-chain result: vault #1 holds 3.5 of the 5 GNOT deposited; the spend log shows `allowed · ok`, **DENIED · over_period_cap** and **DENIED · payee_not_allowed**, and the cap meter reads 75% used (1.5 of 2 GNOT).
+
+![tabwarden_v3 home page on Onyx](docs/onyx-v3-home.png)
+
+![tabwarden_v3 vault #1 on Onyx](docs/onyx-v3-vault1.png)
 
 ## Live on Onyx (`onyx-1`)
 
@@ -72,10 +124,13 @@ On-chain result: the allowed payee received exactly 1.5 GNOT; vault #1 kept 3.5 
 |---|---|
 | `p/tabpolicy` | Pure decision engine: `Policy`, fixed `Window`, `Check` (ordered reasons), `Apply`, `Roll`. No state, no coins. |
 | `r/tabwarden` | The realm: vaults, tabs, allow-lists, freeze, spend log, `Render`. |
-| `r/tabwarden_v2` | Same logic with the polished `Render()` (deployed to Onyx as `tabwarden_v2`). Mainnet runs the 16 Dec version, `r/tabwarden`. |
+| `r/tabwarden_v2` | Same logic with the polished `Render()` (live on Onyx as `tabwarden_v2`). Mainnet runs the 16 Dec version, `r/tabwarden`. |
+| `r/tabwarden_v3` | `tabwarden_v2` UI refined to the design notes (live on Onyx as `tabwarden_v3`). |
+| `docs/` | README hero image, architecture diagram and Onyx screenshots. |
 | `r/tabwarden/filetests` | End-to-end stories (demo scenario, owner-only, drain attempt) with golden output. |
 | `scripts/deploy.sh` | `addpkg` both packages under the deploy key's namespace. |
 | `scripts/deploy_v2_onyx.sh`, `scripts/scenario_v2_onyx.sh` | Deploy `tabwarden_v2` to Onyx and run the demo scenario on it. |
+| `scripts/deploy_v3_onyx.sh`, `scripts/scenario_v3_onyx.sh` | Same for `tabwarden_v3`. |
 | `scripts/scenario.sh` | Live demo: open, fund, grant, one allowed and two denied spends, render. |
 
 Deployed paths (namespace = deploy address):
@@ -84,6 +139,8 @@ Deployed paths (namespace = deploy address):
 - `gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden`
 
 ## How it works
+
+![Tabwarden architecture](docs/tabwarden-architecture.svg)
 
 ```
 owner ──OpenVault──▶ vault #N ◀──Deposit (-send ugnot)── anyone
