@@ -19,7 +19,7 @@ A delegated-spending vault for Gno.land: give a person, an app or a bot a spendi
 | Live Onyx demo (polished UI, design notes applied) | https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v3 · [vault #1 "Demo household"](https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v3:vault/1) with `ok`, `over_period_cap` and `payee_not_allowed` in the log |
 | Earlier Onyx realms | polished UI v2: https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v2 · original: https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden (10 Dec 2026, unchanged) |
 | Mainnet (`gnoland-1`) | `gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden`: deployed 16 Dec, awaiting package-approver enablement |
-| Demo video | https://youtu.be/ehES-KXtiP0 |
+| Demo video | https://youtu.be/uD-UbDJLG2I |
 | DoraHacks BUIDL | https://dorahacks.io/build/54221 |
 
 > Status (16 Dec 2026, UK): the original realm and the polished-UI `tabwarden_v2` and `tabwarden_v3` realms are **live on the Onyx testnet (`onyx-1`)**, each with the demo scenario run on-chain. The mainnet deployment is submitted on-chain but **inert until a package approver enables it**.
