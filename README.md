@@ -45,7 +45,7 @@ The policy package has 7 tests. The original realm has 19 unit tests and 3 filet
 | Live Onyx demo (polished UI, design notes applied) | https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v3 · [vault #1 "Demo household"](https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v3:vault/1) with `ok`, `over_period_cap` and `payee_not_allowed` in the log |
 | Earlier Onyx realms | polished UI v2: https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden_v2 · original: https://onyx.testnets.gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden (10 Dec 2026, unchanged) |
 | Mainnet (`gnoland-1`), **live** | https://gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden · [demo vault #1 "Demo household"](https://gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden:vault/1) · [vault #1 log](https://gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden:vault/1/log) with `ok`, `over_period_cap` and `payee_not_allowed` |
-| Demo video | https://youtu.be/uD-UbDJLG2I |
+| Demo video | https://youtu.be/HXsYoPczOoc |
 | DoraHacks BUIDL | https://dorahacks.io/build/54221 |
 
 > Status (16 Dec 2026, UK): Tabwarden is **live on Gno.land mainnet (`gnoland-1`)** at [https://gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden](https://gno.land/r/g1ve42ahwh36n0qstazyu6sjqrmalvgm0rla6nsd/tabwarden), with demo vault #1 and the demo scenario run on-chain. The original realm and the polished-UI `tabwarden_v2` and `tabwarden_v3` realms are **live on the Onyx testnet (`onyx-1`)**, each with the demo scenario run on-chain.
